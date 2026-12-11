@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Coque applicative responsive (barre latérale desktop + barre basse mobile).
+ * Thème sombre holographique Solo Leveling, sans écran de connexion (usage mono-utilisateur).
+ */
 import type { ReactNode } from 'react';
 import { Shield, Wallet, Handshake, Swords, Settings } from 'lucide-react';
 import { useSystemStore, type NavTab } from '../../stores/useSystemStore';
@@ -10,6 +14,9 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Shield }[] = [
   { id: 'settings', label: 'Réglages', icon: Settings },
 ];
 
+/**
+ * Enveloppe de mise en page principale affichant la navigation et le contenu de l'onglet actif.
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const { activeTab, setActiveTab } = useSystemStore();
 
