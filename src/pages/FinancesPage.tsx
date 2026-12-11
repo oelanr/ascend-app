@@ -7,7 +7,7 @@ import { useFinanceData } from '../modules/finances/hooks/useFinanceData';
 import { AccountsOverview } from '../modules/finances/components/AccountsOverview';
 import { TransactionsList } from '../modules/finances/components/TransactionsList';
 
-type FinanceSubTab = 'accounts' | 'transactions';
+type FinanceSubTab = 'accounts' | 'transactions' | 'loans';
 
 interface FinancesPageProps {
   onOpenQuickEntry: () => void;
@@ -48,7 +48,7 @@ export function FinancesPage({ onOpenQuickEntry }: FinancesPageProps) {
       </div>
 
       {/* Sous-onglets */}
-      <div className="flex gap-2 border-b border-slate-800 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
         <button
           type="button"
           onClick={() => setSubTab('accounts')}
@@ -71,9 +71,20 @@ export function FinancesPage({ onOpenQuickEntry }: FinancesPageProps) {
         >
           Transactions ({transactions.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('loans')}
+          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            subTab === 'loans'
+              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Dettes & Créances
+        </button>
       </div>
 
-      {subTab === 'accounts' ? (
+      {subTab === 'accounts' && (
         <AccountsOverview
           accounts={accounts}
           balances={balances}
@@ -82,13 +93,27 @@ export function FinancesPage({ onOpenQuickEntry }: FinancesPageProps) {
           onAdjustBalance={adjustAccountBalance}
           onAddAccount={addAccount}
         />
-      ) : (
+      )}
+
+      {subTab === 'transactions' && (
         <TransactionsList
           transactions={transactions}
           accounts={accounts}
           categories={categories}
           onDelete={deleteTransaction}
         />
+      )}
+
+      {subTab === 'loans' && (
+        <section className="holo-panel rounded-2xl p-6 space-y-2">
+          <p className="text-xs uppercase tracking-[0.2em] text-cyan-400/80">
+            Finances · Dettes & Créances
+          </p>
+          <h3 className="text-lg font-bold text-slate-100">Prêts & Dettes</h3>
+          <p className="text-sm text-slate-400">
+            Suivi des créances (ce qu’on me doit), des dettes (ce que je dois), remboursements partiels et rappels d’échéance.
+          </p>
+        </section>
       )}
     </div>
   );

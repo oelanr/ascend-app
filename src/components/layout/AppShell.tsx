@@ -3,13 +3,12 @@
  * Thème sombre holographique Solo Leveling, sans écran de connexion (usage mono-utilisateur).
  */
 import type { ReactNode } from 'react';
-import { Shield, Wallet, Handshake, Swords, Settings } from 'lucide-react';
+import { Shield, Wallet, Swords, Settings } from 'lucide-react';
 import { useSystemStore, type NavTab } from '../../stores/useSystemStore';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Shield }[] = [
   { id: 'status', label: 'Statut', icon: Shield },
   { id: 'finances', label: 'Finances', icon: Wallet },
-  { id: 'loans', label: 'Prêts', icon: Handshake },
   { id: 'quests', label: 'Quêtes', icon: Swords },
   { id: 'settings', label: 'Réglages', icon: Settings },
 ];

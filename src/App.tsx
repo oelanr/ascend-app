@@ -7,25 +7,18 @@ import { AppShell } from './components/layout/AppShell';
 import { useSystemStore, type NavTab } from './stores/useSystemStore';
 import { ensureInitialData } from './db/seed';
 import { FinancesPage } from './pages/FinancesPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { QuickEntryModal } from './modules/finances/components/QuickEntryModal';
 import { useFinanceData } from './modules/finances/hooks/useFinanceData';
 
-const TAB_PLACEHOLDERS: Record<Exclude<NavTab, 'finances'>, { title: string; subtitle: string }> = {
+const TAB_PLACEHOLDERS: Record<Exclude<NavTab, 'finances' | 'settings'>, { title: string; subtitle: string }> = {
   status: {
     title: 'Fenêtre de Statut',
     subtitle: 'Profil Chasseur, 3 quêtes du jour et votes d’identité.',
   },
-  loans: {
-    title: 'Prêts & Dettes',
-    subtitle: 'Suivi des créances, remboursements partiels et relances.',
-  },
   quests: {
     title: 'Quêtes & Progression',
     subtitle: 'Habitudes, donjons, épreuves de rang et revue hebdomadaire.',
-  },
-  settings: {
-    title: 'Réglages & Système',
-    subtitle: 'Identités, notifications, sons et export/import JSON.',
   },
 };
 
@@ -34,6 +27,7 @@ const TAB_PLACEHOLDERS: Record<Exclude<NavTab, 'finances'>, { title: string; sub
  */
 export function App() {
   const activeTab = useSystemStore((s) => s.activeTab);
+  const theme = useSystemStore((s) => s.theme);
   const [quickEntryOpen, setQuickEntryOpen] = useState(false);
   const { accounts, categories, addTransaction } = useFinanceData();
 
@@ -41,10 +35,16 @@ export function App() {
     void ensureInitialData();
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   return (
     <AppShell>
       {activeTab === 'finances' ? (
         <FinancesPage onOpenQuickEntry={() => setQuickEntryOpen(true)} />
+      ) : activeTab === 'settings' ? (
+        <SettingsPage />
       ) : (
         <section className="holo-panel rounded-2xl p-6">
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-400/80 mb-1">

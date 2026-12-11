@@ -44,18 +44,26 @@ export function AccountsOverview({
 }: AccountsOverviewProps) {
   const [adjustingAccount, setAdjustingAccount] = useState<Account | null>(null);
   const [actualInput, setActualInput] = useState('');
+  const [adjustNote, setAdjustNote] = useState('');
   const [showNewAccount, setShowNewAccount] = useState(false);
   const [newName, setNewName] = useState('');
   const [newType, setNewType] = useState<AccountType>('bank');
 
+  const currentAdjustBalance = adjustingAccount ? (balances[adjustingAccount.id] ?? 0) : 0;
+  const parsedActual = actualInput.trim() === '' ? Number.NaN : Number(actualInput);
+  const adjustDiff = Number.isNaN(parsedActual) ? 0 : parsedActual - currentAdjustBalance;
+
   async function handleConfirmAdjust(e: React.FormEvent) {
     e.preventDefault();
-    if (!adjustingAccount) return;
-    const parsed = Number(actualInput);
-    if (Number.isNaN(parsed)) return;
-    await onAdjustBalance(adjustingAccount.id, parsed);
+    if (!adjustingAccount || Number.isNaN(parsedActual) || adjustDiff === 0) return;
+    await onAdjustBalance(
+      adjustingAccount.id,
+      parsedActual,
+      adjustNote.trim() || undefined,
+    );
     setAdjustingAccount(null);
     setActualInput('');
+    setAdjustNote('');
   }
 
   async function handleCreateAccount(e: React.FormEvent) {
@@ -176,8 +184,10 @@ export function AccountsOverview({
                   onClick={() => {
                     setAdjustingAccount(account);
                     setActualInput(String(balance));
+                    setAdjustNote('');
                   }}
-                  className="mt-1 inline-flex items-center gap-1 text-[11px] text-cyan-400 hover:text-cyan-300"
+                  title="Réconcilier avec le solde réel"
+                  className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium text-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-300 transition"
                 >
                   <SlidersHorizontal className="h-3 w-3" />
                   <span>Ajuster</span>
@@ -202,18 +212,89 @@ export function AccountsOverview({
               <h4 className="text-lg font-bold text-slate-100">
                 Ajuster {adjustingAccount.name}
               </h4>
-              <p className="text-xs text-slate-400 mt-1">
-                Saisis le solde réel constaté : une transaction d’ajustement sera créée pour l’écart.
-              </p>
             </div>
-            <input
-              type="number"
-              value={actualInput}
-              onChange={(e) => setActualInput(e.target.value)}
-              className="w-full rounded-xl border border-cyan-500/30 bg-slate-900 px-3 py-2.5 text-lg font-semibold text-slate-100 focus:border-cyan-400 focus:outline-none"
-              autoFocus
-            />
-            <div className="flex justify-end gap-2">
+
+            <div className="rounded-xl border border-slate-700/80 bg-slate-900/60 px-3.5 py-2.5 flex items-center justify-between">
+              <span className="text-xs text-slate-400">Solde actuel calculé</span>
+              <span className="text-sm font-semibold text-slate-200">
+                {formatMGA(currentAdjustBalance)}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="actual-balance-input"
+                  className="text-xs font-medium text-slate-300"
+                >
+                  Nouveau solde réel constaté
+                </label>
+                {actualInput !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => setActualInput('')}
+                    className="text-[11px] text-slate-400 hover:text-cyan-300"
+                  >
+                    Effacer
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  id="actual-balance-input"
+                  type="number"
+                  value={actualInput}
+                  onChange={(e) => setActualInput(e.target.value)}
+                  placeholder="Ex: 150000"
+                  className="w-full rounded-xl border border-cyan-500/30 bg-slate-900 px-3 py-2.5 pr-12 text-lg font-semibold text-slate-100 focus:border-cyan-400 focus:outline-none"
+                  autoFocus
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+                  Ar
+                </span>
+              </div>
+            </div>
+
+            {/* Aperçu en direct de l'écart */}
+            <div
+              className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                Number.isNaN(parsedActual) || adjustDiff === 0
+                  ? 'border-slate-700/70 bg-slate-900/40 text-slate-400'
+                  : adjustDiff > 0
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                    : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              }`}
+            >
+              {Number.isNaN(parsedActual) ? (
+                <span>Saisis le montant réel pour calculer l’écart.</span>
+              ) : adjustDiff === 0 ? (
+                <span>Aucun écart — le solde est déjà à jour.</span>
+              ) : (
+                <div className="flex items-center justify-between font-semibold">
+                  <span>{adjustDiff > 0 ? 'Ajustement (ajout)' : 'Ajustement (retrait)'}</span>
+                  <span>
+                    {adjustDiff > 0 ? '+' : ''}
+                    {formatMGA(adjustDiff)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="adjust-note-input" className="text-xs font-medium text-slate-400">
+                Motif (optionnel)
+              </label>
+              <input
+                id="adjust-note-input"
+                type="text"
+                value={adjustNote}
+                onChange={(e) => setAdjustNote(e.target.value)}
+                placeholder="Ex: frais oubliés, espèces comptées"
+                className="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setAdjustingAccount(null)}
@@ -223,9 +304,10 @@ export function AccountsOverview({
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+                disabled={Number.isNaN(parsedActual) || adjustDiff === 0}
+                className="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
-                Enregistrer
+                Appliquer l’ajustement
               </button>
             </div>
           </form>
